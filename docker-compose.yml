@@ -1,0 +1,29 @@
+version: "3.8"
+
+services:
+  mongodb:
+    image: docker.io/library/mongo:6
+    container_name: mongodb
+    volumes:
+      - pacman-data:/data/db
+      - ./init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+    networks:
+      - pacman-net
+    restart: unless-stopped
+
+  pacman:
+    image: docker.io/odominguez7/pacman:latest
+    container_name: pacman
+    ports:
+      - "9090:8080"
+    depends_on:
+      - mongodb
+    networks:
+      - pacman-net
+    restart: unless-stopped
+
+networks:
+  pacman-net:
+
+volumes:
+  pacman-data:
